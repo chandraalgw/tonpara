@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>PENGUMUMAN SELEKSI PELETON UPACARA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* BACKGROUND */
+        body {
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            color: white;
+            background: url("./background.jpg") no-repeat center center;
+            background-size: cover;
+        }
+
+        /* OVERLAY */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 0;
+        }
+
+        /* FADE */
+        .fade {
+            position: fixed;
+            inset: 0;
+            background: black;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.2s ease;
+            z-index: 5;
+        }
+
+        .fade.active {
+            opacity: 1;
+        }
+
+        /* CONTAINER UTAMA */
+        .container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* JUDUL */
+        .header {
+            margin-top: 80px;
+            text-align: center;
+        }
+
+        /* FORM BOX */
+        .form-box {
+            margin-top: auto;
+            margin-bottom: auto;
+            transform: translateY(90px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: naikPelan 1.3s ease-out forwards;
+        }
+
+        /* TEKS FORM */
+        .form-box p {
+            margin-bottom: 16px;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ANIMASI */
+        @keyframes naikPelan {
+            from {
+                opacity: 0;
+                transform: translateY(150px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(90px);
+            }
+        }
+
+        input {
+            padding: 12px;
+            width: 300px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            text-align: center;
+        }
+
+        button {
+            margin-top: 24px;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background-color: #1e90ff;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #0b65c2;
+        }
+
+        /* ===== PROSES ===== */
+        .process-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(80px);
+        }
+
+        /* NAMA PESERTA */
+        #namaPeserta {
+            font-size: 28px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        /* TEKS PROSES */
+        .loading-text {
+            font-size: 18px;
+            letter-spacing: 1.5px;
+            margin-bottom: 28px;
+            opacity: 0.9;
+        }
+
+        /* SPINNER */
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255,255,255,0.3);
+            border-top: 6px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== HASIL ===== */
+        #result {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: url("./background.jpg") no-repeat center center;
+            background-size: cover;
+            z-index: 2;
+        }
+
+        #result::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+        }
+
+        .result-content {
+            position: relative;
+            z-index: 3;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: zoom 0.8s ease;
+        }
+
+        @keyframes zoom {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .lulus {
+            color: cyan;
+            text-shadow: 0 0 15px cyan;
+            font-size: 36px;
+        }
+
+        .tidak {
+            color: red;
+            text-shadow: 0 0 15px red;
+            font-size: 36px;
+        }
+
+        .pesan {
+            margin-top: 20px;
+            font-size: 20px;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        /* KEMBALI */
+        .kembali {
+            margin-top: 40px;
+            padding: 12px 35px;
+            border-radius: 30px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+        }
+
+        .kembali:hover {
+            background: white;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="fade" id="fade"></div>
+
+    <!-- FORM -->
+    <div class="container" id="form">
+        <div class="header">
+            <h1>PENGUMUMAN SELEKSI</h1>
+            <h2>PLETON UPACARA</h2>
+        </div>
+        <div class="form-box">
+            <p>Masukkan NIS</p>
+            <input type="text" id="nama" placeholder="NIS Peserta">
+            <button onclick="cekHasil()">CEK HASIL</button>
+        </div>
+    </div>
+
+    <!-- PROSES -->
+    <div class="container" id="proses" style="display:none;">
+        <div class="process-box">
+            <h2 id="namaPeserta"></h2>
+            <div class="loading-text">Sedang memproses hasil seleksi</div>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+        const form = document.getElementById("form");
+        const proses = document.getElementById("proses");
+        const result = document.getElementById("result");
+        const fade = document.getElementById("fade");
+        const namaInput = document.getElementById("nama");
+        const namaPeserta = document.getElementById("namaPeserta");
+
+        function cekHasil() {
+            let nama = namaInput.value.trim();
+            if (nama === "") {
+                alert("PERHATIKAN NIS!");
+                return;
+            }
+
+            let daftarLulus = [
+                "2512568", "2513077",
+                "2512533", "2512020",
+                "2512595",
+                "2512011", "2512133",
+                "2511866", "2513034",
+                "2511791", "2512581"
+            ];
+
+            let namaNormal = nama.toUpperCase();
+            let lulus = daftarLulus.includes(namaNormal);
+
+            form.style.display = "none";
+            proses.style.display = "flex";
+            namaPeserta.innerText = namaNormal;
+
+            setTimeout(() => {
+                proses.style.display = "none";
+                fade.classList.add("active");
+
+                setTimeout(() => {
+                    fade.classList.remove("active");
+                    result.style.display = "block";
+
+                    result.innerHTML = `
+                    <div class="result-content">
+                        <h2>${namaNormal}</h2>
+                        <div class="${lulus ? 'lulus' : 'tidak'}">
+                            ${lulus ? 'DINYATAKAN LULUS' : 'DINYATAKAN TIDAK LULUS'}
+                        </div>
+                        <div class="pesan">
+                            ${lulus
+                                ? 'Selamat bergabung dan mengemban tanggung jawab baru! LOYALITAS TANPA BATAS!'
+                                : 'Tetap semangat. Masih banyak kesempatan untuk berkembang di tempat lain.'}
+                        </div>
+                        <button class="kembali" onclick="kembali()">KEMBALI</button>
+                    </div>`;
+                }, 1200);
+            }, 3500);
+        }
+
+        function kembali() {
+            result.style.display = "none";
+            form.style.display = "flex";
+            namaInput.value = "";
+        }
+    </script>
+</body>
+</html>
